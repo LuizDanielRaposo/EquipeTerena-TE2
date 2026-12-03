@@ -1,0 +1,26 @@
+import type { PageServerLoad } from './$types';
+import { db } from '#lib/database';
+import { redirect } from "@sveltejs/kit";
+import { marked } from "marked";
+
+export const load = (async ({ params }) => {
+	const post = await db.post.findFirst({
+		where: {
+			AND: [
+				{ id: Number(params.id) },
+			]
+		},
+		include: { tags: true }
+	});
+
+	if (!post) {
+		throw redirect(302, '/');
+	}
+
+	return {
+		post: {
+			...post,
+			contentToHtml: await marked.parse(post.content!)
+		}
+	};
+}) satisfies PageServerLoad;
