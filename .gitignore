@@ -28,3 +28,10 @@ vite.config.ts.timestamp-*
 
 /static/images
 
+# Testes funcionais
+/.venv/
+/.pytest_cache/
+__pycache__/
+/test-results/
+/.test-tools/
+

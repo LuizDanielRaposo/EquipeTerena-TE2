@@ -1,0 +1,56 @@
+name: Testes funcionais
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: postgresql://terena:terena_test@127.0.0.1:55432/terena_test?schema=public
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tests/requirements.txt
+      - name: Instalar dependências
+        run: |
+          npm ci
+          python -m pip install -r tests/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Preparar PostgreSQL e Prisma
+        run: |
+          docker compose -f compose.test.yml up -d --wait
+          npx prisma db push
+          npx prisma generate
+      - name: Executar suítes e gerar relatórios
+        run: |
+          mkdir -p test-results
+          node node_modules/vite/bin/vite.js dev --host localhost --port 4173 --strictPort >test-results/vite.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-connrefused --max-time 20 http://localhost:4173/login >/dev/null
+          status=0
+          python -m pytest tests/ui --browser chromium --tracing retain-on-failure --output=test-results/traces --junitxml=test-results/ui.xml || status=1
+          python -m pytest tests/api -p no:playwright --junitxml=test-results/api.xml || status=1
+          exit "$status"
+      - name: Publicar relatórios JUnit e log do servidor
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testes-funcionais
+          path: test-results/
+      - name: Remover banco de teste
+        if: always()
+        run: docker compose -f compose.test.yml down
