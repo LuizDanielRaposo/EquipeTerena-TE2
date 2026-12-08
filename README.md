@@ -1,5 +1,9 @@
-# EquipeTerena-TE2
-
+# EquipeTerena-TE2 
+  - Luiz Daniel Raposo Nunes de Mello
+  -
+  -
+  -
+  
 Aplicação CRUD desenvolvida com SvelteKit, Prisma, PostgreSQL, Tailwind CSS e TypeScript, baseada no projeto [ronsen/sveltekit-starter](https://github.com/ronsen/sveltekit-starter). Consulte o arquivo [LICENSE](LICENSE) para os termos de uso e atribuição.
 
 ## Executar localmente
