@@ -1,6 +1,6 @@
 # EquipeTerena-TE2 
   - Luiz Daniel Raposo Nunes de Mello
-  -
+  - Breno César Figueiredo
   -
   -
   
